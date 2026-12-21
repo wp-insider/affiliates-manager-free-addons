@@ -27,6 +27,8 @@ function wpam_wpec_payment_completed($payment, $order_id, $item_id) {
     $args['txn_id'] = $order_id;
     $args['amount'] = $purchaseAmount;
     $args['aff_id'] = $wpam_id;
+    // TODO: Pass the buyer's WordPress user ID here once WP Express Checkout supplies it in the payment data.
+    $args['user_id'] = 0;
     $args['no_comm_override'] = '1';
     if(isset($buyer_email) && !empty($buyer_email)){
         $args['email'] = $buyer_email;
