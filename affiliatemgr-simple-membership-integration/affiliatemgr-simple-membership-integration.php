@@ -71,10 +71,10 @@ function wpam_simple_membership_payment_completed($ipn_data)
         if(isset($ipn_data['payer_email']) && !empty($ipn_data['payer_email'])) {
             $buyer_email = $ipn_data['payer_email'];
         }
-        // TODO: Pass the buyer's WordPress user ID here once Simple Membership supplies it in the payment data.
-        $buyer_user_id = 0;
+        // TODO: Pass the buyer's WordPress user ID once Simple Membership supplies it in the payment data
+        // (handleCheckoutWithRefKey() in Affiliates Manager does not accept a user ID yet).
         $requestTracker = new WPAM_Tracking_RequestTracker();
-        $requestTracker->handleCheckoutWithRefKey( $purchaseLogId, $purchaseAmount, $strRefKey, $buyer_email, $buyer_user_id);
+        $requestTracker->handleCheckoutWithRefKey( $purchaseLogId, $purchaseAmount, $strRefKey, $buyer_email);
         WPAM_Logger::log_debug('Simple Membership Integration - Commission tracked for transaction ID: '.$purchaseLogId.'. Purchase amt: '.$purchaseAmount);
     }
     else{

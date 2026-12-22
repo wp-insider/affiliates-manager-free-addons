@@ -35,6 +35,7 @@ https://wpaffiliatemanager.com/
 
 = Unreleased =
 * One-time Stripe payments now pass the buyer's WordPress user ID to Affiliates Manager when available, so Disable Own Referrals can detect a matching account even if the billing email differs.
+* Fixed: a subscription renewal payment did not award a commission, because the affiliate ID saved with the subscription was not read correctly.
 
 = 1.0.2 =
 * The addon can now award a commission for a subscription/recurring payment.

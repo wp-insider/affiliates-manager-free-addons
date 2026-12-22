@@ -68,8 +68,8 @@ function wpam_asp_subscription_invoice_paid($sub_id, $payment_data) {
         $args['amount'] = $purchaseAmount;
         $args['aff_id'] = $wpam_id;
         $args['email'] = $buyer_email;
-        // TODO: Pass the buyer's WordPress user ID here once Stripe Payments Subscriptions supplies it in the renewal data.
-        $args['user_id'] = 0;
+        // TODO: Pass the buyer's WordPress user ID as $args['user_id'] once Stripe Payments Subscriptions supplies it in the renewal data.
+        // Do not set it to 0: an explicit user_id stops Affiliates Manager from checking the logged-in user.
         WPAM_Logger::log_debug('Stripe Payments integration - awarding commission for order ID: ' . $transaction_id . ', Purchase amount: ' . $purchaseAmount . ', Affiliate ID: ' . $wpam_id . ', Buyer Email: ' . $buyer_email);
         do_action('wpam_process_affiliate_commission', $args); 
     }

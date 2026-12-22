@@ -27,8 +27,9 @@ function wpam_wpec_payment_completed($payment, $order_id, $item_id) {
     $args['txn_id'] = $order_id;
     $args['amount'] = $purchaseAmount;
     $args['aff_id'] = $wpam_id;
-    // TODO: Pass the buyer's WordPress user ID here once WP Express Checkout supplies it in the payment data.
-    $args['user_id'] = 0;
+    // The payment is completed in the buyer's own request (the wpam_id cookie above comes from it), so the logged-in user is the buyer.
+    // Used by the "Disable Own Referrals" check in Affiliates Manager. It is 0 for a guest, then only the email is checked.
+    $args['user_id'] = get_current_user_id();
     $args['no_comm_override'] = '1';
     if(isset($buyer_email) && !empty($buyer_email)){
         $args['email'] = $buyer_email;
