@@ -39,6 +39,14 @@ function wpam_asp_stripe_payment_completed( $post_data, $charge ) {
     $args['amount'] = $purchaseAmount;
     $args['aff_id'] = $wpam_id;
     $args['email'] = $buyer_email;
+    // ASP can supply several types of account ID. Only wp-user identifies a WordPress account.
+    // Pass zero for guests and older payloads so core falls back to its email check.
+    $buyer_user_id = 0;
+    if (isset($post_data['logged_in_user_type'], $post_data['logged_in_user_id'])
+        && $post_data['logged_in_user_type'] === 'wp-user') {
+        $buyer_user_id = (int) $post_data['logged_in_user_id'];
+    }
+    $args['user_id'] = $buyer_user_id;
     WPAM_Logger::log_debug('Stripe Payments integration - awarding commission for order ID: ' . $order_id . ', Purchase amount: ' . $purchaseAmount . ', Affiliate ID: ' . $wpam_id . ', Buyer Email: ' . $buyer_email);
     do_action('wpam_process_affiliate_commission', $args);              
 }
@@ -48,7 +56,7 @@ function wpam_asp_subscription_invoice_paid($sub_id, $payment_data) {
     
     WPAM_Logger::log_debug('Stripe Payments Integration - asp_subscription_invoice_paid hook triggered.');
     
-    $sub_additional_data = get_post_meta($sub_id, 'sub_additional_data', false);
+    $sub_additional_data = get_post_meta($sub_id, 'sub_additional_data', true);
     if(isset($sub_additional_data['wpam_id']) && !empty($sub_additional_data['wpam_id'])) {
         $wpam_id = $sub_additional_data['wpam_id'];
         $paid_amount = $payment_data['amount_paid'];
@@ -60,6 +68,8 @@ function wpam_asp_subscription_invoice_paid($sub_id, $payment_data) {
         $args['amount'] = $purchaseAmount;
         $args['aff_id'] = $wpam_id;
         $args['email'] = $buyer_email;
+        // TODO: Pass the buyer's WordPress user ID as $args['user_id'] once Stripe Payments Subscriptions supplies it in the renewal data.
+        // Do not set it to 0: an explicit user_id stops Affiliates Manager from checking the logged-in user.
         WPAM_Logger::log_debug('Stripe Payments integration - awarding commission for order ID: ' . $transaction_id . ', Purchase amount: ' . $purchaseAmount . ', Affiliate ID: ' . $wpam_id . ', Buyer Email: ' . $buyer_email);
         do_action('wpam_process_affiliate_commission', $args); 
     }

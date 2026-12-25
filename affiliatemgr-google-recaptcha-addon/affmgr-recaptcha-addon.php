@@ -3,7 +3,7 @@
  * Plugin Name: Affiliates Manager Google reCAPTCHA Integration
  * Plugin URI: https://wpaffiliatemanager.com/affiliates-manager-google-recaptcha-integration/
  * Description: This Addon allows you to add Google reCAPTCHA to your affiliate registration form
- * Version: 1.0.7
+ * Version: 1.0.8
  * Author: wp.insider, affmngr
  * Author URI: https://wpaffiliatemanager.com
  * Requires at least: 3.0
@@ -17,7 +17,7 @@ if (!class_exists('AFFMGR_GOOGLE_RECAPTCHA_ADDON')) {
 
     class AFFMGR_GOOGLE_RECAPTCHA_ADDON {
 
-        var $version = '1.0.7';
+        var $version = '1.0.8';
         var $db_version = '1.0';
         var $plugin_url;
         var $plugin_path;
@@ -87,19 +87,28 @@ if (!class_exists('AFFMGR_GOOGLE_RECAPTCHA_ADDON')) {
             return $output;
         }
         
-        function validate_google_recaptcha_code($output, $request){          
-            $output = 'error';          
-            // Was there a reCAPTCHA response?
-            if(isset($request["g-recaptcha-response"])) { //recaptcha option was checked
-                require_once('lib/autoload.php');
-                $secret = get_option('wpam_google_recaptcha_secret_key');
-                $recaptcha = new \ReCaptcha\ReCaptcha($secret);
-                $resp = $recaptcha->verify($request['g-recaptcha-response'], $_SERVER['REMOTE_ADDR']);
-                if ($resp->isSuccess()) {  //valid reCAPTCHA response
-                    $output = '';
-                }
+        function validate_google_recaptcha_code($output, $request){
+            if(!empty($output)){
+                return $output; //Another validation already failed.
             }
-            return $output;
+            // Was there a reCAPTCHA response?
+            if(!isset($request["g-recaptcha-response"]) || empty($request["g-recaptcha-response"])) {
+                return __('Please complete the reCAPTCHA verification.', 'affiliates-manager');
+            }
+            require_once('lib/autoload.php');
+            $secret = get_option('wpam_google_recaptcha_secret_key');
+            //Use the WordPress HTTP API so verification works when allow_url_fopen is disabled.
+            $recaptcha = new \ReCaptcha\ReCaptcha($secret, new \ReCaptcha\RequestMethod\WPHttpPost());
+            $remote_ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null;
+            $resp = $recaptcha->verify($request['g-recaptcha-response'], $remote_ip);
+            if ($resp->isSuccess()) {  //valid reCAPTCHA response
+                return '';
+            }
+            $error_codes = $resp->getErrorCodes();
+            if (in_array(\ReCaptcha\ReCaptcha::E_CONNECTION_FAILED, $error_codes)) {
+                return __('The reCAPTCHA could not be verified because the server could not reach Google. Please try again later or contact the site administrator.', 'affiliates-manager');
+            }
+            return __('The reCAPTCHA verification failed. Please try again.', 'affiliates-manager');
         }
 
     }

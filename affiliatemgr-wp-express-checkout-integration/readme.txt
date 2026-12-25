@@ -33,6 +33,9 @@ https://wpaffiliatemanager.com/
 
 == Changelog ==
 
+= Unreleased =
+* The buyer's WordPress user ID is now passed to Affiliates Manager, so Disable Own Referrals can detect a logged-in affiliate buying with their own link even if the billing email differs.
+
 = 1.0.1 =
 * First commit
 

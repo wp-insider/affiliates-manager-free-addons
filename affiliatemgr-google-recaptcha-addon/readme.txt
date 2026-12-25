@@ -3,8 +3,8 @@ Contributors: wp.insider, affmngr
 Donate link: https://wpaffiliatemanager.com/
 Tags: affiliate, affiliates, affiliates manager, google, captcha, recaptcha 
 Requires at least: 4.4
-Tested up to: 6.8
-Stable tag: 1.0.7
+Tested up to: 7.2
+Stable tag: 1.0.8
 License: GPLv2 or later
 
 An addon for the Affiliates Manager plugin to add Google reCAPTCHA to the registration page
@@ -36,6 +36,10 @@ Check the following page for screenshots:
 https://wpaffiliatemanager.com/affiliates-manager-google-recaptcha-integration/
 
 == Changelog ==
+
+= 1.0.8 =
+* The reCAPTCHA verification request now uses the WordPress HTTP API. This fixes registration failing on servers with allow_url_fopen disabled.
+* A clear error message is now shown on the registration form when the reCAPTCHA verification fails (requires Affiliates Manager 2.9.58+).
 
 = 1.0.7 =
 * Added more security to the settings.
