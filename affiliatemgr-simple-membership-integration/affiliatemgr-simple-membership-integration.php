@@ -146,8 +146,25 @@ function wpam_swpm_award_commission($ipn_data, $purchaseAmount)
         $buyer_email = $ipn_data['payer_email'];
     }
     $requestTracker = new WPAM_Tracking_RequestTracker();
-    $requestTracker->handleCheckoutWithRefKey( $txn_id, $purchaseAmount, $tracking_value, $buyer_email);
+    $requestTracker->handleCheckoutWithRefKey( $txn_id, $purchaseAmount, $tracking_value, $buyer_email, wpam_swpm_get_buyer_user_id($ipn_data));
     WPAM_Logger::log_debug('Simple Membership Integration - Commission tracked for transaction ID: '.$txn_id.'. Purchase amt: '.$purchaseAmount);
+}
+
+/*
+ * The WordPress user ID of the member who paid, for the "Disable Own Referrals" option of Affiliates Manager (2.9.59+).
+ * Null when it is not known (new member without username yet): Affiliates Manager then uses its own check.
+ */
+function wpam_swpm_get_buyer_user_id($ipn_data)
+{
+    $member = null;
+    if(!empty($ipn_data['member_id'])){
+        $member = SwpmMemberUtils::get_user_by_id($ipn_data['member_id']);
+    }
+    else if(!empty($ipn_data['subscr_id'])){
+        $member = SwpmMemberUtils::get_user_by_subsriber_id($ipn_data['subscr_id']);
+    }
+    $user = !empty($member->user_name) ? get_user_by('login', $member->user_name) : false;
+    return $user ? $user->ID : null;
 }
 
 /*
@@ -158,8 +175,10 @@ function wpam_swpm_award_commission($ipn_data, $purchaseAmount)
 function wpam_swpm_get_tracking_value($ipn_data)
 {
     $subscr_id = isset($ipn_data['subscr_id'])? $ipn_data['subscr_id'] : '';
+    $txn_id = isset($ipn_data['txn_id'])? $ipn_data['txn_id'] : '';
     $sources = array();
-    if(!empty($subscr_id)){
+    //One-time payments use the transaction ID as the subscr_id: the "original checkout" would be an older subscription of the same member.
+    if(!empty($subscr_id) && (string) $subscr_id !== (string) $txn_id){
         $sources['original checkout'] = SwpmTransactions::get_original_custom_value_from_transactions_cpt($subscr_id);
         $agreement_id = wpam_swpm_get_unique_agreement_id($subscr_id, array('stripe_subscription_new', 'pp_subscription_new', 'pp_std_subscription_new'));
         if(!empty($agreement_id)){
@@ -402,9 +421,14 @@ function wpam_swpm_integration_admin_interface()
 
     if(isset($_POST['wpam_swpm_save_settings'])){
         check_admin_referer('wpam_swpm_save_settings');
-        $value = (isset($_POST['wpam_swpm_renewal_commission']) && $_POST['wpam_swpm_renewal_commission'] === 'yes') ? 'yes' : 'no';
-        update_option('wpam_swpm_renewal_commission', $value);
-        echo '<div id="message" class="updated fade"><p>Settings saved.</p></div>';
+        $value = isset($_POST['wpam_swpm_renewal_commission']) ? $_POST['wpam_swpm_renewal_commission'] : '';
+        if($value === 'yes' || $value === 'no'){
+            update_option('wpam_swpm_renewal_commission', $value);
+            echo '<div id="message" class="updated fade"><p>Settings saved.</p></div>';
+        }
+        else{
+            echo '<div class="error"><p>Nothing was saved. Please choose Yes or No.</p></div>';
+        }
     }
 
     $setting = wpam_swpm_get_renewal_setting();
