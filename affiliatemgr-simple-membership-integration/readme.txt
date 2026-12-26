@@ -4,7 +4,7 @@ Donate link: https://wpaffiliatemanager.com/
 Tags: simple membership, membership, affiliate, affiliates, users, affiliates manager, integration
 Requires at least: 3.8
 Tested up to: 6.7
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 
 Process an affiliate commission via Affiliates Manager after a Simple Membership payment
@@ -32,6 +32,13 @@ Check the following page for screenshots
 https://wpaffiliatemanager.com/
 
 == Changelog ==
+
+= 1.0.5 =
+* Added a new settings page (Affiliates Manager > Simple Membership) with an option to enable or disable commissions on subscription renewal payments. On existing sites, renewals work as before until this option is saved.
+* Added support for commissions on Stripe and PayPal subscription renewal payments (when the option is enabled). PayPal subscription renewals require a recent version of Simple Membership.
+* Fixed an issue where a one-time payment could give the commission to the affiliate of the member's older subscription.
+* Improved the affiliate tracking of subscription payments.
+* The "Disable Own Referrals" option now also checks the WordPress user ID of the member who paid (requires Affiliates Manager 2.9.59 or later).
 
 = 1.0.4 =
 * Added support for subscription payments.
