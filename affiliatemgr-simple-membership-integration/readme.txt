@@ -3,7 +3,7 @@ Contributors: wp.insider, affmngr
 Donate link: https://wpaffiliatemanager.com/
 Tags: simple membership, membership, affiliate, affiliates, users, affiliates manager, integration
 Requires at least: 3.8
-Tested up to: 6.7
+Tested up to: 7.2
 Stable tag: 1.0.5
 License: GPLv2 or later
 
