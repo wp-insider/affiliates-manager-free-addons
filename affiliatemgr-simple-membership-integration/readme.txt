@@ -1,7 +1,7 @@
 === Affiliates Manager Simple Membership Integration ===
 Contributors: wp.insider, affmngr
 Donate link: https://wpaffiliatemanager.com/
-Tags: simple membership, membership, affiliate, affiliates, users, affiliates manager, integration
+Tags: simple membership, affiliate, affiliates, affiliates manager, integration
 Requires at least: 3.8
 Tested up to: 7.2
 Stable tag: 1.0.5
